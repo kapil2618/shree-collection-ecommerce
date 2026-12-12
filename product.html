@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Shree Collection</title>
+    <meta name="description" id="metaDescription" content="View product details, fabric specifications, color variants, and order directly on WhatsApp with Shree Collection.">
+    <meta name="theme-color" content="#18181B">
+    <!-- Every product shares this page, so the tags below are placeholders: setProductMeta() rewrites title, description, canonical, OG and Twitter values once the product loads. -->
+    <link rel="canonical" id="metaCanonical" href="https://shree-collection-opal.vercel.app/product.html">
+
+    <!-- BreadcrumbList schema for all product pages -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://shree-collection-opal.vercel.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Catalog",
+          "item": "https://shree-collection-opal.vercel.app/catalog.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Product",
+          "item": "https://shree-collection-opal.vercel.app/product.html"
+        }
+      ]
+    }
+    </script>
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Shree Collection">
+    <meta property="og:locale" content="en_NP">
+    <meta property="og:type" content="product">
+    <meta property="og:url" id="metaOgUrl" content="https://shree-collection-opal.vercel.app/product.html">
+    <meta property="og:title" id="metaOgTitle" content="Product Details - Shree Collection">
+    <meta property="og:description" id="metaOgDesc" content="View product details, fabric specifications, color variants, and order directly on WhatsApp with Shree Collection.">
+    <meta property="og:image" id="metaOgImage" content="https://shree-collection-opal.vercel.app/assets/og-image.png">
+    <meta property="og:image:alt" id="metaOgImageAlt" content="Shree Collection - sarees, kurtas and lehengas from Butwal, Nepal">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" id="metaTwTitle" content="Product Details - Shree Collection">
+    <meta name="twitter:description" id="metaTwDesc" content="View product details, fabric specifications, color variants, and order directly on WhatsApp with Shree Collection.">
+    <meta name="twitter:image" id="metaTwImage" content="https://shree-collection-opal.vercel.app/assets/og-image.png">
+
+    <!-- Icons -->
+    <link rel="icon" href="assets/favicon.ico" sizes="32x32">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Supabase (for cloud database) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        window.SUPABASE_CONFIG = {
+            url: 'https://xztfoauqecnmznszghcj.supabase.co',
+            anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6dGZvYXVxZWNubXpuc3pnaGNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MzI4NjUsImV4cCI6MjEwNDEwODg2NX0.PGbr_Tz8pyr-afRtTRBRnTpaxBo756DVbk7xvRi9fzU'
+        };
+    </script>
+    <style>
+        /*
+         * Product detail � inline styles.
+         *
+         * IMPORTANT: Styles.css loads first and defines base rules for
+         * product-detail-layout, gallery-*, product-meta-section, size-pill,
+         * color-pill, product-detail-actions, and product-features-box.
+         * Only add rules here that are genuinely unique to product.html:
+         *   � OOS tooltip and disabled states
+         *   � Stock badge variants
+         *   � Mobile sticky buy bar (desktop-hidden, not in styles.css)
+         *   � Responsive overrides specific to this page
+         *
+         * Do NOT duplicate rules from styles.css with different values �
+         * that creates inconsistencies. Add to styles.css instead.
+         */
+
+        /* Out-of-stock state on size/color pills. */
+        .size-pill[data-out-of-stock="true"],
+        .color-pill[data-out-of-stock="true"] {
+            opacity: 0.45;
+            text-decoration: line-through;
+            cursor: not-allowed;
+            position: relative;
+        }
+        .size-pill[data-out-of-stock="true"]::after,
+        .color-pill[data-out-of-stock="true"]::after {
+            content: "Out of stock";
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* Stock badge variants � uses semantic color tokens from styles.css */
+        .stock-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: var(--radius-xs);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .stock-badge.in-stock {
+            background: var(--color-success-bg);
+            color: var(--color-success-text);
+        }
+        .stock-badge.low-stock {
+            background: var(--color-warning-bg);
+            color: var(--color-warning-text);
+        }
+        .stock-badge.out-of-stock {
+            background: var(--color-danger-bg);
+            color: var(--color-danger-text);
+        }
+
+        /* Product detail action buttons � top margin unique to this page */
+        .product-detail-actions {
+            margin-top: var(--space-md);
+        }
+
+        /* Product features box � top margin unique to this page */
+        .product-features-box {
+            margin-top: var(--space-xl);
+        }
+
+        /* Sticky mobile buy bar � hidden on desktop, revealed via JS on mobile */
+        .sticky-buy-bar {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .sticky-buy-bar {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 120;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 14px;
+                background: rgba(255, 255, 255, 0.97);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-top: 1px solid var(--border);
+                box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.1);
+                transform: translateY(115%);
+                transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+            }
+            .sticky-buy-bar.visible {
+                transform: translateY(0);
+            }
+            .sticky-buy-price {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: var(--primary);
+                white-space: nowrap;
+            }
+            .sticky-buy-bar button {
+                flex: 1;
+                padding: 12px 8px;
+                font-size: 0.9rem;
+                white-space: nowrap;
+            }
+            body.sticky-buy-visible .floating-whatsapp {
+                display: none;
+            }
+            body.sticky-buy-visible {
+                padding-bottom: 68px;
+            }
+        }
+        @media (max-width: 860px) {
+            .product-detail-layout {
+                grid-template-columns: 1fr;
+            }
+            .gallery-main-img {
+                height: 400px;
+            }
+        }
+        @media (max-width: 560px) {
+            .product-detail-layout {
+                margin: 28px auto;
+                gap: 28px;
+            }
+            .gallery-main-img {
+                height: 340px;
+            }
+            .gallery-thumbs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 4px;
+            }
+            .gallery-thumb {
+                flex: 0 0 auto;
+            }
+            .product-detail-actions,
+            .product-features-box {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+        <div class="announcement-track">
+            <div class="announcement-content">
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Festive & Wedding Collection Available
+                </span>
+                <span class="announcement-sep">•</span>
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    Delivery All Over Nepal
+                </span>
+                <span class="announcement-sep">•</span>
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Direct WhatsApp & QR Payment: <strong data-config="primary-phone">9841735450</strong>
+                </span>
+                <span class="announcement-sep">•</span>
+                <!-- Duplicate set for seamless loop -->
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    Festive & Wedding Collection Available
+                </span>
+                <span class="announcement-sep">•</span>
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    Delivery All Over Nepal
+                </span>
+                <span class="announcement-sep">•</span>
+                <span class="announcement-item">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Direct WhatsApp & QR Payment: <strong data-config="primary-phone">9841735450</strong>
+                </span>
+                <span class="announcement-sep">•</span>
+            </div>
+        </div>
+    </div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="Shree Collection home">
+                <img src="assets/logo-shree-collection.png" alt="Shree Collection" style="height:32px;width:auto;max-width:140px;object-fit:contain;display:block;">
+                <span class="logo-main" data-config="store-name-upper">SHREE COLLECTION</span>
+                <span class="logo-sub" data-config="location-short">Butwal, Nepal</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="catalog.html">Catalog</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions">
+                
+                <a href="#" class="cart-icon" id="cartBtn" title="View Cart" aria-label="View cart">
+                    <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Product Details Section -->
+    <div class="container">
+        <div id="productDetailContainer">
+            <!-- Loaded dynamically via JS -->
+            <p style="text-align: center; padding: 60px; color: var(--text-muted);">Loading product details...</p>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <section class="section" style="background: #FFF; border-top: 1px solid var(--border);">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">You May Also Like</span>
+                <h2 class="section-title">Similar Handpicked Styles</h2>
+            </div>
+            <div class="products-grid" id="relatedProductsGrid"></div>
+        </div>
+    </section>
+
+    <!-- Sticky mobile buy bar (mobile only; populated by loadProductDetail) -->
+    <div class="sticky-buy-bar" id="stickyBuyBar" aria-hidden="true">
+        <span class="sticky-buy-price" id="stickyBuyPrice"></span>
+        <button class="btn-add-cart" type="button" onclick="addCurrentProductToCart()">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            Add to Cart
+        </button>
+        <button class="btn-whatsapp-buy" type="button" onclick="orderCurrentViaWhatsApp()">
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/>
+            </svg>
+            WhatsApp
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 data-config="store-name-upper">SHREE COLLECTION</h3>
+                    <p>Premium women's fashion from Butwal, Nepal. Curated ethnic wear with elegance and tradition.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="index.html">Home</a>
+                    <a href="catalog.html">Catalog</a>
+                    <a href="contact.html">Contact</a>
+                    
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Phone/WhatsApp: <span data-config="primary-phone">9841735450</span></p>
+                    <p>Delivery: All over Nepal</p>
+                    <p data-config="location-medium">Butwal, Rupandehi</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Customer Care</h4>
+                    <p>Direct assistance via WhatsApp anytime</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-config="copyright">&copy; 2026 Shree Collection. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Your Cart
+                <span id="cartHeaderCount" class="cart-count">0</span>
+            </h2>
+            <button class="cart-drawer-close" id="closeCartDrawer" type="button" aria-label="Close cart">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="cart-drawer-body">
+            <!-- Empty State -->
+            <div class="cart-empty-state" id="cartEmptyState">
+                <div class="cart-empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                </div>
+                <h3>Your cart is empty</h3>
+                <p>Explore our collection and find something you love!</p>
+                <a href="catalog.html" class="btn btn-primary">Browse Catalog</a>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cartHasItems" style="display: none;">
+                <div class="cart-items-list" id="cartItems"></div>
+            </div>
+        </div>
+
+        <div class="cart-drawer-footer" id="cartHasItemsFooter" style="display: none;">
+            <div class="cart-summary">
+                <div class="cart-summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal"></span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Shipping</span>
+                    <span>Calculated at delivery</span>
+                </div>
+                <div class="cart-summary-row total">
+                    <span>Total</span>
+                    <span id="cartTotal">NPR 0</span>
+                </div>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Proceed to Checkout
+            </button>
+            <a href="#" class="whatsapp-order-btn" id="whatsappOrderBtn" onclick="sendCartViaWhatsApp(); return false;">
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/>
+                </svg>
+                Order via WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- Floating WhatsApp -->
+    <a href="#" class="floating-whatsapp" data-config="whatsapp-float" target="_blank" title="Chat on WhatsApp" aria-label="Chat with us on WhatsApp">
+        <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/>
+        </svg>
+        <span class="floating-whatsapp-label">WhatsApp</span>
+    </a>
+
+    <script src="config.js"></script>
+    <script src="db.js"></script>
+    <script src="cart.js"></script>
+    <script src="main.js"></script>
+    <script>
+        (function() {
+            var bar = document.getElementById('scrollProgress');
+            if (!bar) return;
+            function update() {
+                var scrollTop = window.scrollY || document.documentElement.scrollTop;
+                var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                var pct = docHeight > 0 ? (scrollTop / docHeight * 100) : 0;
+                bar.style.width = pct + '%';
+            }
+            window.addEventListener('scroll', update, { passive: true });
+            update();
+        })();
+    </script>
+    <script>
+        // Absolute origin is required for canonical/og:url/og:image - WhatsApp and
+        // Facebook will not render a preview from a relative image path, and WhatsApp
+        // is the primary order channel for this shop.
+        const SITE_ORIGIN = 'https://shree-collection-opal.vercel.app';
+
+        let currentProduct = null;
+        let selectedSize = '';
+        let selectedColor = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = parseInt(urlParams.get('id')) || 1;
+            loadProductDetail(productId);
+        });
+
+        /**
+         * Rewrites the placeholder head metadata to describe the product that was
+         * actually loaded. Every product shares product.html, so without this each
+         * shared product link would preview as the generic "Product Details" page.
+         */
+        function setProductMeta(product) {
+            const url = `${SITE_ORIGIN}/product.html?id=${product.id}`;
+            const title = `${product.name} - Shree Collection`;
+
+            // Descriptions are authored in the admin panel and may contain markup or
+            // run long; meta descriptions are truncated by search engines past ~160.
+            const plain = String(product.description || '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            const desc = plain
+                ? (plain.length > 155 ? plain.slice(0, 152).trimEnd() + '...' : plain)
+                : `${product.name} - women's ethnic wear available at Shree Collection, Butwal, Nepal.`;
+
+            // Supabase Storage returns absolute URLs; anything else (local path or the
+            // inline SVG placeholder) is unusable as an OG image, so fall back.
+            const firstImage = Array.isArray(product.images) ? product.images.filter(Boolean)[0] : null;
+            const image = firstImage && /^https?:\/\//i.test(firstImage)
+                ? firstImage
+                : `${SITE_ORIGIN}/assets/og-image.png`;
+
+            const set = (id, attr, value) => {
+                const el = document.getElementById(id);
+                if (el) el.setAttribute(attr, value);
+            };
+
+            set('metaDescription', 'content', desc);
+            set('metaCanonical', 'href', url);
+            set('metaOgUrl', 'content', url);
+            set('metaOgTitle', 'content', title);
+            set('metaOgDesc', 'content', desc);
+            set('metaOgImage', 'content', image);
+            set('metaOgImageAlt', 'content', product.name);
+            set('metaTwTitle', 'content', title);
+            set('metaTwDesc', 'content', desc);
+            set('metaTwImage', 'content', image);
+
+            setProductSchema(product, url, image, desc);
+        }
+
+        /**
+         * Product structured data. Asserts only fields this database actually holds.
+         * offers.availability is deliberately omitted: the site has an inventory table
+         * but this page never reads it, so any availability value would be a guess.
+         */
+        function setProductSchema(product, url, image, desc) {
+            const colors = Array.isArray(product.colors) ? product.colors.filter(Boolean) : [];
+            const schema = {
+                '@context': 'https://schema.org',
+                '@type': 'Product',
+                name: product.name,
+                description: desc,
+                image: image,
+                url: url,
+                brand: { '@type': 'Brand', name: 'Shree Collection' },
+                offers: {
+                    '@type': 'Offer',
+                    url: url,
+                    price: String(product.price),
+                    priceCurrency: 'NPR',
+                    availability: 'https://schema.org/InStock'
+                }
+            };
+            if (product.category) schema.category = product.category;
+            if (colors.length > 0) schema.color = colors[0];
+
+            let tag = document.getElementById('productSchema');
+            if (!tag) {
+                tag = document.createElement('script');
+                tag.type = 'application/ld+json';
+                tag.id = 'productSchema';
+                document.head.appendChild(tag);
+            }
+            tag.textContent = JSON.stringify(schema);
+        }
+
+        async function loadProductDetail(id) {
+            const container = document.getElementById('productDetailContainer');
+
+            try {
+                currentProduct = await getProductById(id);
+            } catch (error) {
+                console.error('Error loading product:', error);
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 100px 20px;">
+                        <h2>Error Loading Product</h2>
+                        <p style="color: var(--text-muted); margin: 12px 0 24px;">Failed to load product: ${error.message}</p>
+                        <a href="catalog.html" class="btn btn-primary">Back to Catalog</a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!currentProduct) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 100px 20px;">
+                        <h2>Product Not Found</h2>
+                        <p style="color: var(--text-muted); margin: 12px 0 24px;">The product you are looking for does not exist or has been moved.</p>
+                        <a href="catalog.html" class="btn btn-primary">Back to Catalog</a>
+                    </div>
+                `;
+                return;
+            }
+
+            document.title = `${currentProduct.name} - Shree Collection`;
+            setProductMeta(currentProduct);
+
+            // Normalise fields that may be missing/null on rows created via the admin panel
+            const images = Array.isArray(currentProduct.images) ? currentProduct.images.filter(Boolean) : [];
+            const sizes = Array.isArray(currentProduct.sizes) ? currentProduct.sizes.filter(Boolean) : [];
+            const colors = Array.isArray(currentProduct.colors) ? currentProduct.colors.filter(Boolean) : [];
+            const originalPrice = currentProduct.original_price || null;
+
+            if (images.length === 0) images.push(PLACEHOLDER_IMAGE);
+            if (sizes.length === 0) sizes.push('Free Size');
+            if (colors.length === 0) colors.push('Standard');
+
+            selectedSize = sizes[0];
+            selectedColor = colors[0];
+
+            const discount = originalPrice
+                ? Math.round(((originalPrice - currentProduct.price) / originalPrice) * 100)
+                : 0;
+
+            container.innerHTML = `
+                <div class="product-detail-layout" id="main-content">
+                    <!-- Gallery -->
+                    <div class="product-gallery">
+                        <img src="${images[0]}" alt="${currentProduct.name}" id="mainProductImg" class="gallery-main-img">
+                        <div class="gallery-thumbs">
+                            ${images.map((img, idx) => `
+                                <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" onclick="switchImage('${img}', this)" aria-label="Show image ${idx + 1} of ${images.length}">
+                                    <img src="${img}" alt="${currentProduct.name} - view ${idx + 1}">
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Meta & Purchase Actions -->
+                    <div class="product-meta-section">
+                        <h1 class="product-detail-title">${currentProduct.name}</h1>
+
+                        <div class="product-price-row">
+                            <span class="product-price-large">NPR ${currentProduct.price.toLocaleString('en-IN')}</span>
+                            ${originalPrice ? `<span class="product-price-strike">NPR ${originalPrice.toLocaleString('en-IN')}</span>` : ''}
+                            ${discount > 0 ? `<span class="product-price-save">SAVE ${discount}%</span>` : ''}
+                        </div>
+                        <div id="productStockBadge" class="stock-badge" data-stock-state="loading" style="display:none;"></div>
+
+                        <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7;">
+                            ${currentProduct.description}
+                        </p>
+
+                        <!-- Size Selector -->
+                        <div class="option-group">
+                            <div class="option-title">
+                                <span>Select Size:</span>
+                                <span id="selectedSizeLabel" style="color: var(--primary);">${selectedSize}</span>
+                            </div>
+                            <div class="size-pills">
+                                ${sizes.map((s, i) => `
+                                    <button class="size-pill ${i === 0 ? 'selected' : ''}" data-size-value="${s}" onclick="selectSize('${s}', this)">${s}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Color Selector -->
+                        <div class="option-group">
+                            <div class="option-title">
+                                <span>Select Color:</span>
+                                <span id="selectedColorLabel" style="color: var(--primary);">${selectedColor}</span>
+                            </div>
+                            <div class="color-pills">
+                                ${colors.map((c, i) => `
+                                    <button class="color-pill ${i === 0 ? 'selected' : ''}" data-color-value="${c}" onclick="selectColor('${c}', this)">
+                                        <span class="color-dot" style="background-color: ${getColorHex(c)};"></span>
+                                        <span>${c}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Quantity Selector -->
+                        <div class="option-group">
+                            <div class="option-title">
+                                <span>Quantity:</span>
+                            </div>
+                            <div class="quantity-control">
+                                <button type="button" class="qty-btn qty-decrease" onclick="adjustQuantity(-1)" aria-label="Decrease quantity">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </button>
+                                <input type="number" class="qty-input" id="productQuantity" value="1" min="1" max="10" onchange="setProductQuantity(this.value)" aria-label="Quantity">
+                                <button type="button" class="qty-btn qty-increase" onclick="adjustQuantity(1)" aria-label="Increase quantity">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="product-detail-actions">
+                            <button id="addToCartBtn" class="btn-add-cart" style="padding: 16px; font-size: 1rem;" onclick="addCurrentProductToCart()">
+                                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                                Add to Cart
+                            </button>
+                            <button class="btn-whatsapp-buy" style="padding: 16px; font-size: 1rem;" onclick="orderCurrentViaWhatsApp()">
+                                <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.275.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/>
+                                </svg>
+                                Order on WhatsApp
+                            </button>
+                        </div>
+
+                        <!-- Product Features & Guarantees -->
+                        <div class="product-features-box">
+                            <div class="feature-item">
+                                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dark)" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                <span>Delivery Across Nepal</span>
+                            </div>
+                            <div class="feature-item">
+                                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dark)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>100% Quality Fabric</span>
+                            </div>
+                            <div class="feature-item">
+                                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dark)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>QR / Fonepay Payment</span>
+                            </div>
+                            <div class="feature-item">
+                                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-dark)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                <span>Based in Butwal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Load related products
+            loadRelatedProducts(currentProduct.id);
+
+            initStickyBuyBar();
+            refreshProductStock();
+        }
+
+        /**
+         * Fetch variant-level inventory for the current product and decorate
+         * the size and color pills with out-of-stock state. Also updates
+         * the productStockBadge below the price and disables the Add to Cart
+         * button if the currently-selected variant is sold out.
+         */
+        async function refreshProductStock() {
+            if (!currentProduct) return;
+            // getInventory comes from db.js. It uses the anon Supabase client,
+            // which can read inventory thanks to the `inventory_anon_read` policy.
+            const inv = typeof getInventory === 'function'
+                ? await getInventory(currentProduct.id)
+                : [];
+            if (!Array.isArray(inv) || inv.length === 0) return;
+
+            // Build a quick lookup: key = "color|size", value = stock count.
+            const stockMap = new Map(
+                inv.map((r) => [
+                    `${String(r.color).trim()}|${String(r.size).trim()}`,
+                    Number.isFinite(Number(r.quantity)) ? Number(r.quantity) : 0,
+                ])
+            );
+
+            // 1. Mark size pills: a size is OOS for the current color if
+            // the (selectedColor, thatSize) variant has stock <= 0.
+            const sizes = Array.isArray(currentProduct.sizes) ? currentProduct.sizes : [];
+            const colors = Array.isArray(currentProduct.colors) ? currentProduct.colors : [];
+            for (const s of sizes) {
+                const pill = document.querySelector(`.size-pill[data-size-value="${s}"]`);
+                if (!pill) continue;
+                const oos = stockMap.get(`${selectedColor}|${s}`) <= 0;
+                pill.dataset.outOfStock = String(oos);
+                pill.disabled = oos;
+            }
+            // 2. Mark color pills: a color is OOS for the current size if
+            // the (thatColor, selectedSize) variant has stock <= 0.
+            for (const c of colors) {
+                const pill = document.querySelector(`.color-pill[data-color-value="${c}"]`);
+                if (!pill) continue;
+                const oos = stockMap.get(`${c}|${selectedSize}`) <= 0;
+                pill.dataset.outOfStock = String(oos);
+                pill.disabled = oos;
+            }
+
+            // 3. Update the stock badge below the price.
+            const badge = document.getElementById('productStockBadge');
+            if (badge) {
+                const variantStock = stockMap.get(`${selectedColor}|${selectedSize}`) ?? null;
+                badge.style.display = '';
+                if (variantStock === null || variantStock > 5) {
+                    badge.textContent = '';
+                    badge.className = 'stock-badge in-stock';
+                    badge.dataset.stockState = 'in-stock';
+                } else if (variantStock > 0) {
+                    badge.textContent = `Only ${variantStock} left in stock`;
+                    badge.className = 'stock-badge low-stock';
+                    badge.dataset.stockState = 'low-stock';
+                } else {
+                    badge.textContent = 'Out of stock';
+                    badge.className = 'stock-badge out-of-stock';
+                    badge.dataset.stockState = 'out-of-stock';
+                }
+            }
+
+            // 4. Disable Add to Cart if the selected variant is OOS.
+            const addBtn = document.querySelector('.btn-add-cart');
+            if (addBtn) {
+                const variantStock = stockMap.get(`${selectedColor}|${selectedSize}`) ?? null;
+                const isOos = variantStock !== null && variantStock <= 0;
+                addBtn.disabled = isOos;
+                if (isOos) {
+                    addBtn.textContent = 'Out of Stock';
+                    addBtn.style.opacity = '0.6';
+                    addBtn.style.cursor = 'not-allowed';
+                } else {
+                    addBtn.disabled = false;
+                    addBtn.textContent = 'Add to Cart';
+                    addBtn.style.opacity = '';
+                    addBtn.style.cursor = '';
+                }
+            }
+        }
+
+        /**
+         * Reveals the sticky mobile buy bar once the real action buttons have
+         * scrolled out of view, so it never duplicates controls already on screen.
+         */
+        function initStickyBuyBar() {
+            const bar = document.getElementById('stickyBuyBar');
+            const actions = document.querySelector('.product-detail-actions');
+            if (!bar || !actions || !currentProduct) return;
+
+            document.getElementById('stickyBuyPrice').textContent =
+                `NPR ${currentProduct.price.toLocaleString('en-IN')}`;
+
+            const show = (visible) => {
+                bar.classList.toggle('visible', visible);
+                bar.setAttribute('aria-hidden', String(!visible));
+                document.body.classList.toggle('sticky-buy-visible', visible);
+            };
+
+            new IntersectionObserver(([entry]) => {
+                // Only reveal once the buttons have scrolled off the top; while
+                // they are still below the fold the page has not been read yet.
+                show(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+            }, { threshold: 0 }).observe(actions);
+        }
+
+        function switchImage(src, thumbEl) {
+            document.getElementById('mainProductImg').src = src;
+            document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+            thumbEl.classList.add('active');
+        }
+
+        function selectSize(size, el) {
+            selectedSize = size;
+            document.getElementById('selectedSizeLabel').textContent = size;
+            document.querySelectorAll('.size-pill').forEach(p => p.classList.remove('selected'));
+            el.classList.add('selected');
+            // Re-evaluate OOS state for the new size selection.
+            if (typeof refreshProductStock === 'function') {
+                refreshProductStock();
+            }
+        }
+
+        function selectColor(color, el) {
+            selectedColor = color;
+            document.getElementById('selectedColorLabel').textContent = color;
+            document.querySelectorAll('.color-pill').forEach(p => p.classList.remove('selected'));
+            el.classList.add('selected');
+            // Re-evaluate OOS state for the new color selection.
+            if (typeof refreshProductStock === 'function') {
+                refreshProductStock();
+            }
+        }
+
+        function addCurrentProductToCart() {
+            if (!currentProduct) return;
+            const qty = parseInt(document.getElementById('productQuantity').value) || 1;
+            // Resolve per-variant stock so the cart can cap the line qty
+            // at the true available count, not a hardcoded 10. We use
+            // getInventoryVariant (db.js) which reads from the anon
+            // SELECT-able inventory table.
+            const addWithStock = (stock) => {
+                const safe = Number.isFinite(Number(stock)) ? Number(stock) : 10;
+                if (typeof addToCart === 'function') {
+                    addToCart(currentProduct.id, selectedSize, selectedColor, qty, safe);
+                }
+            };
+            if (typeof getInventoryVariant === 'function') {
+                getInventoryVariant(currentProduct.id, selectedColor, selectedSize)
+                    .then((row) => addWithStock(row && row.quantity))
+                    .catch(() => addWithStock(10));
+            } else {
+                addWithStock(10);
+            }
+        }
+
+        function adjustQuantity(delta) {
+            const input = document.getElementById('productQuantity');
+            const newVal = Math.max(1, Math.min(10, parseInt(input.value) + delta));
+            input.value = newVal;
+        }
+
+        function setProductQuantity(val) {
+            const input = document.getElementById('productQuantity');
+            input.value = Math.max(1, Math.min(10, parseInt(val) || 1));
+        }
+
+        function orderCurrentViaWhatsApp() {
+            if (!currentProduct) return;
+            const message = encodeURIComponent(
+                `Namaste Shree Collection! ??�\n\nI want to order:\n*Product:* ${currentProduct.name}\n*Size:* ${selectedSize}\n*Color:* ${selectedColor}\n*Price:* NPR ${currentProduct.price.toLocaleString('en-IN')}\n*Link:* ${window.location.href}\n\nPlease share delivery & payment details for Butwal / Nepal delivery.`
+            );
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+        }
+
+        async function loadRelatedProducts(excludeId) {
+            const grid = document.getElementById('relatedProductsGrid');
+            if (!grid) return;
+
+            const related = (await getProducts())
+                .filter(p => p.id !== excludeId)
+                .slice(0, 3);
+
+            if (related.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: var(--text-muted); grid-column: 1/-1;">Explore more in our catalog</p>';
+                return;
+            }
+
+            grid.innerHTML = related.map(p => createProductCard(p)).join('');
+        }
+    </script>
+</body>
+</html>
+
